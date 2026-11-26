@@ -1,120 +1,124 @@
-# Net-Tic-Tac-Toe
+<div align="center">
 
-**Networked Tic-Tac-Toe via TCP/IP**  
-A Java-based client-server application that enables two players to compete in classic Tic-Tac-Toe over any TCP/IP network — featuring real-time move synchronization, server-side game validation, and turn-based gameplay, all through a clean console interface.
+<img src="assets/net-tic-tac-toe-banner.svg" alt="Net Tic-Tac-Toe — a Java socket game between a client and server" width="100%" />
 
-[![Java](https://img.shields.io/badge/Java-JDK%208+-007396.svg?logo=java&logoColor=white)](https://www.oracle.com/java/)
-[![TCP/IP](https://img.shields.io/badge/Protocol-TCP%2F%2FIP-0066CC.svg)](https://en.wikipedia.org/wiki/Transmission_Control_Protocol)
-[![Sockets](https://img.shields.io/badge/API-Java%20Sockets-FF6B6B.svg?logo=java&logoColor=white)](https://docs.oracle.com/javase/8/docs/technotes/guides/net/sockets.html)
-[![Console UI](https://img.shields.io/badge/UI-Console%20Based-2D3748.svg)](https://en.wikipedia.org/wiki/Command-line_interface)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<br />
 
-## 🛠 Tech Stack
+[![Play the demo](https://img.shields.io/badge/WATCH_GAMEPLAY-Tic--Tac--Toe-247F86?style=for-the-badge&logo=youtube&logoColor=white)](https://raw.githubusercontent.com/atandritC/Project-Demos/main/Tic-Tac-Toe.gif)
 
-**Core Language & Runtime**
-- Java (JDK 8+) — Platform-independent, object-oriented implementation with robust networking libraries
-- `java.net` package — Native `ServerSocket` and `Socket` classes for reliable TCP communication
+<br />
 
-**Networking Architecture**
-- TCP/IP Sockets — Connection-oriented protocol ensuring ordered, error-checked delivery of moves
-- Blocking I/O model — Simple synchronous read/write flow ideal for turn-based game logic
-- Plain-text protocol — Human-readable move format (`row,col`) for easy debugging and extensibility
+`JAVA` &nbsp; · &nbsp; `TCP SOCKETS` &nbsp; · &nbsp; `CONSOLE GAME`
 
-**Game Logic & Validation**
-- Server-authoritative design — All move validation, win detection, and state management handled server-side
-- 3×3 board representation — 2D char array with atomic updates and thread-safe access per client session
-- Win/draw detection — Efficient row/column/diagonal checks after each move with O(1) early termination
+</div>
 
-**User Interface**
-- Console-based CLI — Cross-platform terminal interface with clear board rendering and move prompts
-- Real-time feedback — Instant display of opponent moves, game status, and win/loss results
+<br />
 
-## ✨ Key Features
+> **The idea** &nbsp; A small networked Tic-Tac-Toe game that uses a Java TCP socket to pass numbered moves between a console client and a server. The client plays **X**; the server plays **O**.
 
-- **True Network Multiplayer** — Play against anyone on your LAN or over the internet via IP address
-- **Server-Authoritative Gameplay** — All moves validated server-side to prevent cheating or invalid inputs
-- **Real-Time Synchronization** — Instant move propagation with turn enforcement and state consistency
-- **Classic Rules Engine** — Full implementation of traditional Tic-Tac-Toe win conditions (3-in-a-row)
-- **Clean Console UI** — Intuitive board display, move prompts, and game status updates in any terminal
-- **Graceful Connection Handling** — Detects client disconnects and notifies remaining player appropriately
-- **Zero External Dependencies** — Pure Java standard library; no third-party jars or build tools required
+## ◈ Explore
 
-## 📸 Demo
+<div align="center">
 
-![Tic-Tac-Toe](https://github.com/atandritC/Project-Demos/blob/main/Tic-Tac-Toe.gif)
+| &nbsp;01&nbsp; **The game** | &nbsp;02&nbsp; **Message flow** | &nbsp;03&nbsp; **Run locally** | &nbsp;04&nbsp; **Current scope** |
+|:---:|:---:|:---:|:---:|
+| [How it plays](#how-it-plays) | [How the connection works](#the-client-server-flow) | [Start a game](#run-locally) | [Implementation notes](#implementation-notes) |
 
-## 🏗 Architecture
+</div>
 
-- **Client-Server Model** — `Server.java` hosts the game lobby and logic; `Client.java` handles user input and display
-- **Connection Flow** — Server binds to port → waits for two clients → assigns X/O → alternates turns → broadcasts moves
-- **Move Protocol** — Clients send `row,col` strings; server parses, validates, updates board, then relays to opponent
-- **State Management** — Server maintains authoritative `char[3][3]` board; clients receive full board state after each move
-- **Turn Enforcement** — Server tracks active player; ignores input from non-active client until turn cycles
-- **Resource Cleanup** — Proper `socket.close()` and stream flushing on game end or disconnect to prevent resource leaks
+## How it plays
 
-## ⚙️ How to Run Locally
+This project pairs one Java client with one Java server. The client connects to the server on port `8080` and enters a square number from **1–9**. The server applies the client’s move as X, prompts its own operator for an O move, and sends that square back. Both programs keep and print a copy of the board.
 
-No build tools, no dependencies — just Java and a terminal.
-
-```bash
-# Clone the repository
-git clone https://github.com/atandritC/Net-Tic-Tac-Toe.git
-cd Net-Tic-Tac-Toe
-
-# Terminal 1: Start the server
-javac Server.java
-java Server
-# Server listens on port 12345 by default
-
-# Terminal 2: Start Player 1 (Client X)
-javac Client.java
-java Client
-# When prompted, enter server IP (use 'localhost' for same machine)
-
-# Terminal 3: Start Player 2 (Client O) on another machine or tab
-javac Client.java
-java Client
-# Enter the same server IP to join the game
+```text
+ 1 | 2 | 3
+---+---+---
+ 4 | 5 | 6
+---+---+---
+ 7 | 8 | 9
 ```
 
-> 💡 **Testing Locally**: Run both clients on the same machine using `localhost` as the server address. For network play, use the server's LAN IP (e.g., `192.168.1.100`) or configure port forwarding for internet play.
+The game checks rows, columns, and diagonals for a winning line. Its command-line interface uses only the Java standard library; no external packages or build tool are required.
 
-> 🔒 **Firewall Note**: Ensure port `12345` (or your chosen port) is allowed through your firewall for incoming connections.
+## The client-server flow
 
-## 🧠 Challenges Faced & Solutions
+The client and server exchange Java `int` values over a TCP connection. A normal turn sends a selected square from the client to the server, then sends the server’s selected square back to the client. The server owns the listening socket; the client currently connects to `localhost`.
 
-| Challenge | Solution |
+```mermaid
+sequenceDiagram
+  participant C as Client (X)
+  participant S as Server (O)
+  C->>S: Connect to localhost:8080
+  loop Until a player wins
+    C->>C: Display board and read square 1–9
+    C->>S: Send client square as int
+    S->>S: Apply X move and check for a win
+    S->>S: Read server operator's O move
+    S->>C: Send server square as int
+    C->>C: Apply O move and check for a win
+  end
+  S-->>C: Send win signal when client wins
+  C-->>S: Send win signal when server wins
+```
+
+The wire protocol is deliberately minimal and tied to these two programs. It does not include a separate lobby, player matchmaking, or a text-based `row,col` message format.
+
+## Run locally
+
+You need a JDK with `javac` and `java` available in your terminal.
+
+1. Clone the project and compile both classes:
+
+   ```sh
+   git clone https://github.com/atandritC/Net-Tic-Tac-Toe.git
+   cd Net-Tic-Tac-Toe
+   javac Server.java Client.java
+   ```
+
+2. In one terminal, start the server. It waits for one client on port `8080` and prompts the server-side player for moves:
+
+   ```sh
+   java Server
+   ```
+
+3. In a second terminal on the same machine, start the client:
+
+   ```sh
+   java Client
+   ```
+
+Enter a square number when prompted. The client currently connects to `localhost:8080`, and the server port is set directly in `Server.java`. To play across two machines, the client connection address must be changed to the server machine’s reachable IP address, and the server’s port must be reachable through the network firewall.
+
+## Implementation notes
+
+| File | Role |
 |---|---|
-| Synchronizing moves between two independent clients | Implemented server-as-referee pattern: all moves route through server, which broadcasts validated state to both clients |
-| Preventing players from making moves out of turn | Added server-side `currentTurn` flag; ignored input from non-active client with silent discard + optional warning |
-| Handling abrupt client disconnects mid-game | Wrapped socket I/O in try-catch; on `IOException`, server notifies remaining player and cleans up resources |
-| Avoiding race conditions in board updates | Used single-threaded server logic per game session; no concurrency needed for 2-player turn-based flow |
-| Parsing and validating user input robustly | Added input sanitization: checked bounds (`0-2`), format (`row,col`), and cell occupancy before accepting moves |
-| Clear board rendering across different terminal sizes | Used fixed-width ASCII board layout with consistent spacing for reliable display on any console |
+| `Server.java` | Opens the port, accepts a client, manages the server-side board and move, and checks winning lines. |
+| `Client.java` | Connects to the server, reads the client’s move, displays the board, and handles win signals. |
 
-## 📈 What I Learned
+The server and client each maintain their own board state. For this learning project, they exchange square numbers and special integer win signals rather than sending a full board snapshot after every move.
 
-- Designing robust TCP socket communication patterns in Java with `ServerSocket` and `Socket`
-- Implementing server-authoritative game logic to ensure fairness and prevent client-side cheating
-- Managing state synchronization in distributed turn-based systems with minimal protocol overhead
-- Handling network edge cases: disconnects, timeouts, and malformed input with graceful degradation
-- Building clean console UIs that provide clear feedback without graphical dependencies
-- Keeping network protocols simple and human-readable for easier debugging and future extension
+### Current scope
 
-## 🤝 Contributing
+- The server accepts one client and also acts as the second player.
+- Port `8080` and the client’s `localhost` address are hard-coded.
+- Input is read as an integer; malformed text can end the program with an exception.
+- Square bounds are checked, but occupied-square moves are not handled with a full retry-and-resynchronize flow.
+- Draw detection and disconnect recovery are not complete game states in the current implementation.
 
-Contributions are welcome! To get started:
+This keeps the code small enough to follow while making clear which areas would need work before treating it as a robust multiplayer game.
 
-1. Fork the repo and create your feature branch:  
-   `git checkout -b feature/AmazingFeature`
-2. Commit your changes:  
-   `git commit -am 'Add some AmazingFeature'`
-3. Push to the branch:  
-   `git push origin feature/AmazingFeature`
-4. Open a Pull Request with a clear description of your changes
+## Built with
 
-**Guidelines**:
-- Follow Java naming conventions and include Javadoc for new methods
-- Test network scenarios: disconnects, invalid moves, rapid inputs
-- Preserve backward compatibility with the existing `row,col` move protocol
-- Document any changes to the client-server message format
+**Language:** Java<br />
+**Networking:** `java.net.ServerSocket`, `java.net.Socket`<br />
+**Input and protocol:** Java I/O streams, `DataInputStream`, `DataOutputStream`<br />
+**Interface:** Console
+
+---
+
+<div align="center">
+
+**Net Tic-Tac-Toe** · A compact exercise in sockets, turn-taking, and shared game state.
+
+</div>
